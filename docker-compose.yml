@@ -2,10 +2,10 @@
 # proxy (Caddy/Traefik/nginx) for TLS termination and rate limiting in prod.
 
 services:
-  moontracer:
+  moontracer-nightly:
     build: .
     image: moontracer:latest
-    container_name: moontracer
+    container_name: moontracer-nightly
     restart: unless-stopped
     environment:
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
@@ -20,7 +20,7 @@ services:
       MEDIA_PORT: ${MEDIA_PORT}
       MOONTRACER_DATA_DIR: /app/data
     volumes:
-      - ${MOONTRACER_DATA_DIR:-./data}:/app/data
+      - ../data-nightly:/app/data
     networks:
       - web_proxy
 
