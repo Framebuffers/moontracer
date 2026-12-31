@@ -111,8 +111,10 @@ func Authorize(database *bun.DB, userID string, required Scope, campaignID strin
 	}
 }
 
-// AuthorizeAny returns true if the user has ANY of the provided scopes.
-// Useful for compound checks like "DM or Mod can do this", because: everyone is a Player.
+/*
+AuthorizeAny returns true if the user has ANY of the provided scopes.
+Useful for compound checks like "DM or Mod can do this", because: everyone is a Player.
+*/
 func AuthorizeAny(database *bun.DB, userID string, campaignID string, scopes ...Scope) (bool, error) {
 	for _, scope := range scopes {
 		ok, err := Authorize(database, userID, scope, campaignID)
@@ -126,8 +128,10 @@ func AuthorizeAny(database *bun.DB, userID string, campaignID string, scopes ...
 	return false, nil
 }
 
-// Resolve returns all user IDs that match the given scope for a campaign.
-// Used by the notification system to determine who should receive a message.
+/*
+Resolve returns all user IDs that match the given scope for a campaign.
+Used by the notification system to determine who should receive a message.
+*/
 func Resolve(database *bun.DB, s *discordgo.Session, campaignID, guildID, adminRole string, scope Scope) ([]string, error) {
 	ctx := context.Background()
 
@@ -186,8 +190,10 @@ func Resolve(database *bun.DB, s *discordgo.Session, campaignID, guildID, adminR
 	}
 }
 
-// adminsWithRole returns user IDs of guild members who have the given role name.
-// Used by SyncServerRoles, not by Authorize (which uses the DB).
+/*
+dminsWithRole returns user IDs of guild members who have the given role name.
+Used by SyncServerRoles, not by Authorize (which uses the DB).
+*/
 func adminsWithRole(s *discordgo.Session, guildID, roleName string) ([]string, error) {
 	roles, err := s.GuildRoles(guildID)
 	if err != nil {
