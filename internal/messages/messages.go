@@ -33,10 +33,10 @@ const (
 	HelpCommandDescription = "Lists all available commands"
 )
 
-// Player hub (/me)
+// Player hub (/moontracer)
 const (
 	// identifiers
-	MeCommandName = "me"
+	MeCommandName = "moontracer"
 )
 
 const (

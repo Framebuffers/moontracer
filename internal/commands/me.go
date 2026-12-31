@@ -23,7 +23,7 @@ func (m *meCommand) Execute(s *discordgo.Session, i *discordgo.InteractionCreate
 	RenderMe(s, i)
 }
 
-// RenderMe shows the player hub, from /me or a nav button.
+// RenderMe shows the player hub, from /moontracer or a nav button.
 func RenderMe(s *discordgo.Session, i *discordgo.InteractionCreate) {
 	respondPrivate(s, i, ui.Screen{
 		Content: []discordgo.MessageComponent{
