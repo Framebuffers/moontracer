@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"os"
+	"path/filepath"
 
 	"github.com/framebuffers/moontracer/internal/discord"
 )
@@ -26,6 +27,24 @@ func main() {
 	}
 
 	modRole := os.Getenv("MOD_ROLE_NAME")
+
+	dataDir := os.Getenv("MOONTRACER_DATA_DIR")
+	if dataDir == "" {
+		dataDir = "data"
+	}
+	// New folder on purpose: pre-Mythril databases use the same file names with an older schema.
+	dbDir := filepath.Join(dataDir, "mythril")
+	for _, dir := range []struct {
+		path string
+		mode os.FileMode
+	}{
+		{dataDir, 0750},
+		{dbDir, 0700}, // <- owner-only
+	} {
+		if err := os.MkdirAll(dir.path, dir.mode); err != nil {
+			log.Fatalf("failed to create directory %s: %v", dir.path, err)
+		}
+	}
 
 	bot, err := discord.New(token, guildID, adminRole, modRole)
 	if err != nil {
