@@ -2,7 +2,6 @@ package commands
 
 import (
 	"fmt"
-	"log"
 	"runtime"
 
 	"github.com/bwmarrin/discordgo"
@@ -23,36 +22,30 @@ func (a *aboutCommand) Data() *discordgo.ApplicationCommand {
 }
 
 func (a *aboutCommand) Execute(s *discordgo.Session, i *discordgo.InteractionCreate) {
-	err := s.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{
-		Type: discordgo.InteractionResponseChannelMessageWithSource,
-		Data: &discordgo.InteractionResponseData{
-			Flags: discordgo.MessageFlagsIsComponentsV2 | discordgo.MessageFlagsEphemeral,
+	RenderAbout(s, i)
+}
+
+func RenderAbout(s *discordgo.Session, i *discordgo.InteractionCreate) {
+	respondPrivate(s, i,
+		discordgo.Container{
+			AccentColor: &aboutAccent,
 			Components: []discordgo.MessageComponent{
-				discordgo.Container{
-					AccentColor: &aboutAccent,
-					Components: []discordgo.MessageComponent{
-						discordgo.TextDisplay{Content: aboutBanner},
-						discordgo.TextDisplay{Content: messages.AboutCommandHelp},
-						discordgo.Separator{},
-						discordgo.TextDisplay{Content: aboutFooter},
-						discordgo.TextDisplay{Content: aboutCredits},
-						discordgo.ActionsRow{Components: []discordgo.MessageComponent{
-							router.NavButton(messages.MyProfileLabel, discordgo.PrimaryButton, router.ViewMe),
-							router.NavButton(messages.HelpLabel, discordgo.SecondaryButton, router.ViewHelp),
-							discordgo.Button{
-								Label: messages.AboutCommandGitHubLabel,
-								Style: discordgo.LinkButton,
-								URL:   messages.AboutCommandGitHubRepoLink,
-							},
-						}},
+				discordgo.TextDisplay{Content: aboutBanner},
+				discordgo.TextDisplay{Content: messages.AboutCommandHelp},
+				discordgo.Separator{},
+				discordgo.TextDisplay{Content: aboutFooter},
+				discordgo.TextDisplay{Content: aboutCredits},
+				discordgo.ActionsRow{Components: []discordgo.MessageComponent{
+					router.NavButton(messages.MyProfileLabel, discordgo.PrimaryButton, router.ViewMe),
+					router.NavButton(messages.HelpLabel, discordgo.SecondaryButton, router.ViewHelp),
+					discordgo.Button{
+						Label: messages.AboutCommandGitHubLabel,
+						Style: discordgo.LinkButton,
+						URL:   messages.AboutCommandGitHubRepoLink,
 					},
-				},
+				}},
 			},
-		},
-	})
-	if err != nil {
-		log.Printf("about: respond failed: %v", err)
-	}
+		})
 }
 
 var aboutBanner = "```" + `

@@ -16,5 +16,6 @@ func All() []Command {
 	return []Command{
 		&aboutCommand{},
 		&helpCommand{},
+		&meCommand{},
 	}
 }

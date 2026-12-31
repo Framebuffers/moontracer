@@ -33,6 +33,18 @@ const (
 	HelpCommandDescription = "Lists all available commands"
 )
 
+// Player hub (/me)
+const (
+	// identifiers
+	MeCommandName = "me"
+)
+
+const (
+	// user-facing
+	MeCommandDesc = "Your player profile and quick actions."
+	MeHubMessage  = "🐺 Hey, <@%s>! What would you like to do?"
+)
+
 const (
 	// user-facing
 	AboutCommandDesc         = "About this bot."
