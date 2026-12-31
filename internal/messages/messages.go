@@ -12,7 +12,7 @@ Messages:
 // Generic
 const (
 	// identifiers
-	BotVersion = "v1.1.1b-nightly-mythril"
+	BotVersion = "v1.2.0-nightly-mythril"
 )
 
 const (
