@@ -7,6 +7,7 @@ import (
 
 	"github.com/framebuffers/moontracer/internal/interactions/router"
 	"github.com/framebuffers/moontracer/internal/messages"
+	"github.com/framebuffers/moontracer/internal/ui"
 )
 
 type meCommand struct{}
@@ -24,17 +25,13 @@ func (m *meCommand) Execute(s *discordgo.Session, i *discordgo.InteractionCreate
 
 // RenderMe shows the player hub, from /me or a nav button.
 func RenderMe(s *discordgo.Session, i *discordgo.InteractionCreate) {
-	respondPrivate(s, i,
-		discordgo.Container{
-			AccentColor: &aboutAccent,
-			Components: []discordgo.MessageComponent{
-				discordgo.TextDisplay{Content: fmt.Sprintf(messages.MeHubMessage, i.Member.User.ID)},
-				discordgo.Separator{},
-				discordgo.ActionsRow{Components: []discordgo.MessageComponent{
-					router.NavButton(messages.HelpLabel, discordgo.SecondaryButton, router.ViewHelp),
-					router.NavButton(messages.AboutLabel, discordgo.SecondaryButton, router.ViewAbout),
-				}},
-			},
+	respondPrivate(s, i, ui.Screen{
+		Content: []discordgo.MessageComponent{
+			ui.Text(fmt.Sprintf(messages.MeHubMessage, i.Member.User.ID)),
 		},
-	)
+		Actions: []discordgo.Button{
+			router.NavButton(messages.HelpLabel, discordgo.SecondaryButton, router.ViewHelp),
+			router.NavButton(messages.AboutLabel, discordgo.SecondaryButton, router.ViewAbout),
+		},
+	}.Build())
 }

@@ -8,11 +8,10 @@ import (
 
 	"github.com/framebuffers/moontracer/internal/interactions/router"
 	"github.com/framebuffers/moontracer/internal/messages"
+	"github.com/framebuffers/moontracer/internal/ui"
 )
 
 type aboutCommand struct{}
-
-var aboutAccent = 0xF5D76E
 
 func (a *aboutCommand) Data() *discordgo.ApplicationCommand {
 	return &discordgo.ApplicationCommand{
@@ -26,26 +25,24 @@ func (a *aboutCommand) Execute(s *discordgo.Session, i *discordgo.InteractionCre
 }
 
 func RenderAbout(s *discordgo.Session, i *discordgo.InteractionCreate) {
-	respondPrivate(s, i,
-		discordgo.Container{
-			AccentColor: &aboutAccent,
-			Components: []discordgo.MessageComponent{
-				discordgo.TextDisplay{Content: aboutBanner},
-				discordgo.TextDisplay{Content: messages.AboutCommandHelp},
-				discordgo.Separator{},
-				discordgo.TextDisplay{Content: aboutFooter},
-				discordgo.TextDisplay{Content: aboutCredits},
-				discordgo.ActionsRow{Components: []discordgo.MessageComponent{
-					router.NavButton(messages.MyProfileLabel, discordgo.PrimaryButton, router.ViewMe),
-					router.NavButton(messages.HelpLabel, discordgo.SecondaryButton, router.ViewHelp),
-					discordgo.Button{
-						Label: messages.AboutCommandGitHubLabel,
-						Style: discordgo.LinkButton,
-						URL:   messages.AboutCommandGitHubRepoLink,
-					},
-				}},
+	respondPrivate(s, i, ui.Screen{
+		Content: []discordgo.MessageComponent{
+			ui.Text(aboutBanner),
+			ui.Text(messages.AboutCommandHelp),
+			discordgo.Separator{},
+			ui.Text(aboutFooter),
+			ui.Text(aboutCredits),
+		},
+		Actions: []discordgo.Button{
+			router.NavButton(messages.HelpLabel, discordgo.SecondaryButton, router.ViewHelp),
+			{
+				Label: messages.AboutCommandGitHubLabel,
+				Style: discordgo.LinkButton,
+				URL:   messages.AboutCommandGitHubRepoLink,
 			},
-		})
+		},
+		Back: router.ViewMe,
+	}.Build())
 }
 
 var aboutBanner = "```" + `
