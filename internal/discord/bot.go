@@ -10,6 +10,7 @@ import (
 
 	"github.com/framebuffers/moontracer/internal/commands"
 	"github.com/framebuffers/moontracer/internal/guard"
+	"github.com/framebuffers/moontracer/internal/interactions"
 )
 
 /*
@@ -45,7 +46,7 @@ func (b *Bot) Run() error {
 	b.session.Identify.Intents = discordgo.IntentsGuilds | discordgo.IntentsGuildMembers
 
 	cmds := commands.All()
-	b.session.AddHandler(NewHandler(cmds))
+	b.session.AddHandler(NewHandler(cmds, interactions.AllComponents()))
 
 	if err := b.session.Open(); err != nil {
 		return err

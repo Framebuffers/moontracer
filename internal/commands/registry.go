@@ -15,5 +15,6 @@ How to add a new command:
 func All() []Command {
 	return []Command{
 		&aboutCommand{},
+		&helpCommand{},
 	}
 }

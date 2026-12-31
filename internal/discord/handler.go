@@ -2,15 +2,17 @@ package discord
 
 import (
 	"log"
+	"strings"
 
 	"github.com/bwmarrin/discordgo"
 
 	"github.com/framebuffers/moontracer/internal/commands"
 	"github.com/framebuffers/moontracer/internal/guard"
+	"github.com/framebuffers/moontracer/internal/interactions"
 )
 
 // NewHandler returns a discordgo event handler that dispatches slash commands.
-func NewHandler(cmds []commands.Command) func(s *discordgo.Session, i *discordgo.InteractionCreate) {
+func NewHandler(cmds []commands.Command, components []interactions.ComponentHandler) func(s *discordgo.Session, i *discordgo.InteractionCreate) {
 	return func(s *discordgo.Session, i *discordgo.InteractionCreate) {
 		defer func() {
 			if r := recover(); r != nil {
@@ -28,6 +30,19 @@ func NewHandler(cmds []commands.Command) func(s *discordgo.Session, i *discordgo
 		if guard.DebugGuildID != "" && guildID != guard.DebugGuildID {
 			log.Printf("handler: rejecting interaction from guild %s (scoped to %s)", guildID, guard.DebugGuildID)
 			respondEphemeral(s, i, "This bot is scoped to a single server and will not respond here.")
+			return
+		}
+
+		if i.Type == discordgo.InteractionMessageComponent {
+			customID := i.MessageComponentData().CustomID
+			prefix, _, _ := strings.Cut(customID, ":")
+			for _, c := range components {
+				if c.CustomIDPrefix() == prefix {
+					c.HandleComponents(s, i)
+					return
+				}
+			}
+			log.Printf("handler: unknown component: %s", customID)
 			return
 		}
 

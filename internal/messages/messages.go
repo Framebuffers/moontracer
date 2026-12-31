@@ -28,6 +28,9 @@ const (
 	AboutCommandGitHubRepoLink = "https://github.com/framebuffers/moontracer"
 	AboutCommandWebsite        = "https://framebuffer.cl/moontracer"
 	AboutCommandLicense        = "AGPL-v3.0"
+
+	HelpCommandName        = "help"
+	HelpCommandDescription = "Lists all available commands"
 )
 
 const (
