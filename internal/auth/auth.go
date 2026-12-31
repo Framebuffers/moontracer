@@ -91,14 +91,14 @@ func Authorize(database *bun.DB, userID string, required Scope, campaignID strin
 			return true, nil
 		}
 		/*
-			Fallback: check Campaign.DungeonMaster directly.
+			Fallback: check Campaign.DungeonMasterID directly.
 			Covers campaigns where the campaign_players row is missing (e.g. legacy data).
 		*/
 		campaign, err := db.GetByID[models.Campaign](database, campaignID)
 		if err != nil {
 			return false, nil
 		}
-		return campaign.DungeonMaster == userID, nil
+		return campaign.DungeonMasterID == userID, nil
 
 	case ScopeMod:
 		return player.IsMod(), nil
@@ -161,7 +161,7 @@ func Resolve(database *bun.DB, s *discordgo.Session, campaignID, guildID, adminR
 		if err != nil {
 			return nil, err
 		}
-		return []string{campaign.DungeonMaster}, nil
+		return []string{campaign.DungeonMasterID}, nil
 
 	case ScopeMod, ScopeAdmin:
 		// Query the DB for players with the matching server role.

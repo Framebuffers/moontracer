@@ -16,15 +16,13 @@ import (
 type Campaign struct {
 	bun.BaseModel `bun:"table:campaigns"`
 
-	ID            string     `bun:",pk,notnull" json:"id"`      // Server-generated unique identifier. This is the ID that will be used throughout to identify this particular campaign.
-	Name          string     `bun:",notnull" json:"name"`       // Display name for the campaign.
-	Tag           string     `bun:",unique,notnull" json:"tag"` // Short, user-facing identifier for lookups (e.g. "strahd", "avalon", "itzaal", "nuevosur", "suvachi").
-	DungeonMaster string     `bun:",notnull" json:"dm"`         // Player FK of the user (DM) who created the campaign.
-	DM            *Player    `bun:"rel:belongs-to,join:dungeon_master=id" json:"dm_player,omitempty"`
-	Description   string     `bun:",notnull,default:''" json:"description"` // Campaign's description, synopsis, details, lore, or whatever you want to add to describe your setting.
-	Game          GameConfig `bun:"embed:"`                                 // Embedded singular game configuration. Stored as flat columns.
-
-	// Details about your campaign, like open slots, the style, trigger warnings, extra info by the DM to be added to the Campaign's description.
+	ID              string     `bun:",pk,notnull" json:"id"`                  // Server-generated unique identifier. This is the ID that will be used throughout to identify this particular campaign.
+	Name            string     `bun:",notnull" json:"name"`                   // Display name for the campaign.
+	Tag             string     `bun:",unique,notnull" json:"tag"`             // Short, user-facing identifier for lookups (e.g. "strahd", "vecna", etc).
+	DungeonMasterID string     `bun:"dungeon_master,notnull" json:"dm"`       // Player FK of the user (DM) who created the campaign.
+	Description     string     `bun:",notnull,default:''" json:"description"` // Campaign's description, synopsis, details, lore, or whatever you want to add to describe your setting.
+	Game            GameConfig `bun:"embed:"`                                 // Embedded singular game configuration. Stored as flat columns.
+	// DM            *Player    `bun:"rel:belongs-to,join:dungeon_master=id" json:"dm_player,omitempty"` removed 2026-12-30
 
 	Slots           int      `bun:",notnull,default:0" json:"slots"`            // Total party cap. Westmarches set this to math.MaxInt32 (effectively unlimited) and gate per-session admission via SessionCapacity instead.
 	SessionCapacity int      `bun:",notnull,default:6" json:"session_capacity"` // Westmarch tripwire- seats per sitting. Joining past this admits anyway and DMs the campaign DM. Ignored for non-westmarch campaigns.
@@ -72,7 +70,7 @@ type Campaign struct {
 	// bun automatically adds WHERE deleted_at IS NULL to all normal queries.
 	DeletedAt time.Time `bun:",soft_delete,nullzero"`
 
-	// Billboard: Discord Forum Channel thread created on approval.
+	// Billboard: Discord Forum Channel.
 	BillboardChannelID string `bun:",default:''" json:"billboard_channel_id,omitempty"`
 	BillboardThreadID  string `bun:",default:''" json:"billboard_thread_id,omitempty"`
 }
@@ -271,22 +269,21 @@ func (c *Campaign) CreateCampaign(
 
 	// create campaign entry on DB
 	campaign := &Campaign{
-		ID:            uuid.NewString(),
-		Name:          name,
-		Tag:           tag,
-		DungeonMaster: dmID,
-		DM:            &dm,
-		Description:   description,
-		Game:          *conf,
-		Slots:         slots,
-		IsOpen:        isOpen,
-		IsOneshot:     isOneshot,
-		Warnings:      warnings,
-		Extra:         extraInfo,
-		Schedule:      *schedule,
-		Links:         links,
-		VTTLink:       vtt,
-		IsApproved:    false,
+		ID:              uuid.NewString(),
+		Name:            name,
+		Tag:             tag,
+		DungeonMasterID: dmID,
+		Description:     description,
+		Game:            *conf,
+		Slots:           slots,
+		IsOpen:          isOpen,
+		IsOneshot:       isOneshot,
+		Warnings:        warnings,
+		Extra:           extraInfo,
+		Schedule:        *schedule,
+		Links:           links,
+		VTTLink:         vtt,
+		IsApproved:      false,
 	}
 
 	_, err = db.NewInsert().Model(campaign).Exec(ctx)
